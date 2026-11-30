@@ -1,5 +1,9 @@
 # Coleta em VMs Azure (Gemini, Copilot, ...)
 
+> **Desativado.** Este foi o desenho usado na rodada 1 (agosto de 2026) para o Gemini e o
+> Copilot. As VMs foram apagadas em 02/09/2026, e as rodadas seguintes usaram
+> `infra/local/`. Fica aqui como registro de como a rodada 1 foi coletada.
+
 Infra usada no `experimento_2026_08` para coletar conversas de plataformas que
 travam quando acessadas de IP de datacenter. Tudo aqui foi extraido das VMs
 antes de deleta-las (02/09/2026) e serve para recriar a mesma montagem.

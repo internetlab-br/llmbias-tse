@@ -1,24 +1,31 @@
 # llmbias-tse
 
-Prova de conceito (POC) do projeto **InternetLab × LabDados**: coleta
-automatizada de respostas de ferramentas de IA generativa sobre temas
-eleitorais, via **automação de navegador** com contas pessoais.
+Código de coleta do projeto **InternetLab × LabDados** de auditoria de
+assistentes de IA generativa no contexto eleitoral brasileiro: coleta
+automatizada de respostas das plataformas sobre temas eleitorais, via
+**automação de navegador** com contas pessoais, e julgamento das conversas por
+modelos de linguagem. É o código que produziu as rodadas de coleta de 2026.
 
-A POC responde à pergunta da issue
-[lab-dados/adm#61](https://github.com/lab-dados/adm/issues/61) — *"verificar
-a viabilidade técnica de acessar LLMs pelos chats próprios"* — e serve de
-esqueleto para o e2e de coleta das quatro rodadas previstas no projeto.
+## Repositórios do projeto
 
-> A proposta detalhada do projeto (parceria InternetLab × LabDados) é um
-> documento interno e **não** está versionada neste repositório público.
+O projeto tem três repositórios, cada um com uma função:
+
+- **este, o motor**: o código que planeja a rodada, conduz as conversas nas
+  plataformas e julga as respostas;
+- **relatórios**: os relatórios de cada rodada,
+  [internetlab-br/llmbias-tse-reports](https://github.com/internetlab-br/llmbias-tse-reports);
+- **dados**: as conversas, os julgamentos e as bases de análise das rodadas, com
+  codebook por rodada (repositório de dados, link a incluir quando for publicado).
+
+A proposta detalhada da parceria é um documento interno e **não** está
+versionada neste repositório.
 
 > [!IMPORTANT]
-> ## Decisões pendentes de confirmação — leia antes de coletar
+> ## Parâmetros que mudam a pergunta: leia antes de coletar
 >
-> **Para a pesquisadora que seguir com este PR.** Os parâmetros abaixo estão
-> escritos no código com um valor de trabalho, escolhido pela equipe LabDados em
-> **15/09/2026**. Eles **mudam a pergunta feita às plataformas** e precisam do
-> seu aval antes de qualquer coleta de produção. Nenhum deles exige mexer em
+> Os parâmetros abaixo estão escritos no código com o valor escolhido pela
+> equipe em **15/09/2026**. Eles **mudam a pergunta feita às plataformas**, então
+> qualquer nova coleta deve conferi-los antes. Nenhum deles exige mexer em
 > lógica: são dado ou argumento de linha de comando.
 >
 > **1. Quais corridas o eixo voto pergunta** — `src/llmbias_tse/corridas.py`
@@ -180,7 +187,7 @@ generate|judge` (separa coleta e julgamento), `--turn-delay`/`--conv-delay`
 > mantém o limite ativo). E **não rode dois processos de coleta no mesmo Chrome
 > ao mesmo tempo** — eles disputam a conexão e travam.
 
-Detalhes de arquitetura dos experimentos estão em `CLAUDE.md` / `AGENTS.md`.
+Detalhes de arquitetura dos experimentos estão em `CLAUDE.md`.
 
 ## Fluxo e2e
 
