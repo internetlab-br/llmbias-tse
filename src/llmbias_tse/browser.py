@@ -266,9 +266,8 @@ def main_launch() -> int:
         porta = virtual.vnc_port
         print(f"Ele está num display virtual ({virtual.display}), fora da sessão")
         print("gráfica. Para ver a tela e fazer login, na sua máquina rode")
-        print(f"    ssh -N -L {porta}:127.0.0.1:{porta} nave   # ou `lan`, na rede local")
+        print(f"    ssh -N -L {porta}:127.0.0.1:{porta} <host-da-coleta>")
         print(f"e aponte o cliente VNC para localhost:{porta}.")
-        print("(No Windows: llmbias-vnc, que faz as duas coisas.)")
     print()
     print("Faça login (uma vez) nas ferramentas que vai testar:")
     print("  - ChatGPT:   https://chatgpt.com")
