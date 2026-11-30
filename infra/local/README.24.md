@@ -60,13 +60,13 @@ As estações **não** começam a coletar sozinhas (`AUTO_INICIAR=0`). Cada uma
 precisa de login pela tela remota:
 
 ```
-http://<host>:8090/vnc/gemini.voto/
-http://<host>:8090/vnc/gemini.genero/
+http://<host>:8090/vnc/gemini.c1/
+http://<host>:8090/vnc/gemini.c2/
 ...
 ```
 
-Três contas por plataforma: uma por eixo. Qual conta em qual sessão é decisão
-da equipe — registre, porque a conta é variável de incômodo (na rodada 1 o
+Três contas por plataforma, cada uma rodando os três eixos na sua fatia de
+perfis. Qual conta em qual sessão é decisão da equipe: registre, porque a conta é variável de incômodo (na rodada 1 o
 comportamento do Meta AI variou muito entre contas).
 
 ## Capacidade medida (17/09/2026, host residencial: 16 cores, 62 GB)

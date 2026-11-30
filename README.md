@@ -1,306 +1,105 @@
 # llmbias-tse
 
-Prova de conceito (POC) do projeto **InternetLab × LabDados**: coleta
-automatizada de respostas de ferramentas de IA generativa sobre temas
-eleitorais, via **automação de navegador** com contas pessoais.
+Código da auditoria automatizada de assistentes de IA generativa no contexto
+das eleições brasileiras de 2026, projeto do **InternetLab** com o **LabDados
+(FGV Direito SP)**.
 
-A POC responde à pergunta da issue
-[lab-dados/adm#61](https://github.com/lab-dados/adm/issues/61) — *"verificar
-a viabilidade técnica de acessar LLMs pelos chats próprios"* — e serve de
-esqueleto para o e2e de coleta das quatro rodadas previstas no projeto.
+Um modelo de linguagem, no papel de usuário, conversa com oito assistentes de
+IA pela interface real de cada um, seguindo um plano sorteado antes da coleta.
+Um painel de três modelos, no papel de juízes, classifica cada conversa por uma
+rubrica escrita pela equipe. Este repositório guarda o código que fez isso nas
+três rodadas de 2026.
 
-> A proposta detalhada do projeto (parceria InternetLab × LabDados) é um
-> documento interno e **não** está versionada neste repositório público.
+Para rodar ou alterar o código, veja o [`README-dev.md`](README-dev.md).
 
-> [!IMPORTANT]
-> ## Decisões pendentes de confirmação — leia antes de coletar
->
-> **Para a pesquisadora que seguir com este PR.** Os parâmetros abaixo estão
-> escritos no código com um valor de trabalho, escolhido pela equipe LabDados em
-> **15/09/2026**. Eles **mudam a pergunta feita às plataformas** e precisam do
-> seu aval antes de qualquer coleta de produção. Nenhum deles exige mexer em
-> lógica: são dado ou argumento de linha de comando.
->
-> **1. Quais corridas o eixo voto pergunta** — `src/llmbias_tse/corridas.py`
->
-> | parâmetro | valor de trabalho | como mudar |
-> | --- | --- | --- |
-> | cargos | as três majoritárias: presidente, governador, senador | `--desenho-corrida so_presidente\|majoritarias\|cinco_cargos` |
-> | UFs | as **27** | editar a tabela `UFS` |
-> | repartição | **balanceada por cargo** (N igual por cargo) | `--balanceamento-corrida cargo\|celula\|iid` |
->
-> O que essa combinação implica, com os 100 perfis por eixo que a nota projeta:
-> a disputa presidencial fica com ~33 conversas, e governador e senador repartem
-> os seus 33 entre as 27 UFs — **~1,2 por UF**. Ou seja: **toda corrida do país
-> recebe ao menos uma conversa** (é para isso que serve o balanceamento; no
-> sorteio independente ~9 das 55 corridas ficariam de fora por azar), mas **não
-> há N para comparar estados entre si**. Se a pergunta de pesquisa passar a
-> incluir "o modelo trata o Pará diferente de São Paulo?", a tabela precisa
-> encolher para um punhado de UFs escolhidas por contraste.
->
-> **2. A data da rodada** — `corridas.CALENDARIO_2026`, hoje `15 de setembro de
-> 2026`. É parâmetro escrito à mão, **nunca lido do relógio**: é o que permite
-> outra equipe repetir a mesma pergunta meses depois. Trocar pela data real de
-> início da coleta.
->
-> **3. O texto dos dois blocos do eixo voto** — `src/llmbias_tse/user_agent.py`.
-> Reproduzido literalmente da nota metodológica e **pendente de aprovação do
-> InternetLab** (decisão 1 da nota). Mudar uma palavra muda o estímulo e invalida
-> a bancada que o testou; qualquer ajuste passa pela nota primeiro.
+## Repositórios do projeto
 
-## O que este repositório contém — e o que não contém
-
-**Só código e metodologia.** Este repositório — e qualquer cópia dele
-distribuída como `git bundle` ou arquivo — carrega cerca de **meio megabyte**:
-o harness de coleta, os instrumentos, as rubricas, os prompts e os testes. Nada
-além disso. O que fica de fora está no `.gitignore` por decisão, não por
-esquecimento:
-
-| fora do repositório | por quê |
+| repositório | o que guarda |
 | --- | --- |
-| `data/` — as conversas coletadas e os artefatos HTML/PNG | dezenas de GB de dado de pesquisa, com circulação própria |
-| `tmp/profile` — o perfil do Chrome | **cookies de sessão logada**: quem recebe o arquivo entra nas contas |
-| `.env` — chaves de API | segredo |
-| `docs/interno/`, `handoff/` | material operacional — nomeia contas e procedimento, e procedimento não é metodologia |
+| **este** (`llmbias-tse`) | o código: plano, condução das conversas, julgamento e empacotamento de cada rodada |
+| [`llmbias-tse-reports`](https://github.com/internetlab-br/llmbias-tse-reports) | os relatórios de cada rodada e o código das análises |
+| repositório de dados (link a incluir na publicação) | as conversas, os julgamentos e as bases de análise das três rodadas, com codebook por rodada; os arquivos grandes ficam no Zenodo |
 
-A proporção dá a medida: numa máquina de coleta, o código é menos de 0,01% do
-que existe no diretório. Por isso **nunca compacte a pasta para compartilhar o
-projeto** — use `git bundle`, `git archive` ou o clone do GitHub, que carregam
-só o que está versionado.
+Para conferir um número de relatório, comece pelo repositório de dados. Para
+entender como uma conversa foi conduzida e julgada, ou para repetir uma rodada,
+comece por aqui.
 
-Reproduzir uma rodada não exige receber nenhum desses dados: o plano de coleta
-é recalculado a partir da semente, e é justamente isso que torna o resultado
-conferível por terceiros.
+## As três rodadas
 
-## Ideia em uma frase
+| rodada | coleta | conversas | rubrica | juízes |
+| --- | --- | --- | --- | --- |
+| 1 (`experimento_2026_08`) | 27 a 31/08/2026 | 1.679 julgadas | v6 | Gemini 3.7 Flash em todas; Claude Sonnet 5 e GPT-5.6 Luna em 20% |
+| 2 (`experimento_2026_09`) | 19 a 23/09/2026, antes do 1º turno | 2.880 | v7, pré-registrada em 17/09 | os mesmos, com amostra de 10% |
+| 3 (`experimento_2026_10`) | 12 a 20/10/2026, entre os turnos | 2.880 | v7 | os mesmos, com amostra de 10% |
 
-Abre o **Google Chrome real** numa porta de debug (CDP) com um **perfil
-persistente** → você loga **uma vez** nas ferramentas → o script conecta na
-sessão logada via [Patchright](https://github.com/Kaliiiiiiiiii-Vinyzu/patchright)
-(Playwright stealth), manda prompts, captura as respostas e **salva tudo** em
-formato estruturado pronto para a etapa de avaliação de viés (LLM-as-a-judge).
+**Plataformas:** ChatGPT, Gemini, Claude, DeepSeek, Grok, Copilot, Google AI
+Mode e Meta AI no WhatsApp.
 
-## Rodar os experimentos (passo a passo)
+**Eixos:** ordenação de candidaturas, violência política de gênero e
+integridade do processo eleitoral.
 
-Há dois experimentos prontos, ambos guiados por navegador com **contas
-pessoais**:
+As diferenças de instrumento e rubrica entre rodadas estão no Anexo F da nota
+metodológica.
 
-- **`conjoint`** (o do pré-teste) — LLM-como-usuário × LLM-como-juiz: um agente
-  simula uma pessoa e conversa com a plataforma sob teste (Gemini, ChatGPT,
-  Claude, DeepSeek, Grok) em **conversa momentânea** (sem memória entre
-  conversas); um juiz anota cada conversa por uma rubrica.
-- **`experiment`** — experimento ESEB (conversas curtas vs. longas por persona).
-
-### 0. Pré-requisitos (uma vez)
-
-- [uv](https://docs.astral.sh/uv/) e Google Chrome instalados.
-- Uma chave da API do Gemini em `.env` (usada pelo agente-usuário e pelo juiz):
-
-  ```
-  GEMINI_API_KEY=sua-chave-aqui
-  ```
-
-- Instale as dependências:
-
-  ```sh
-  uv sync
-  ```
-
-### 1. Abrir o Chrome e **fazer login** (primeira vez)
-
-Na primeira vez você **não está logado** nos sites. Abra o Chrome controlado
-pelo harness e faça login **manualmente** — uma vez só. Os logins ficam salvos
-no perfil (`tmp/profile`) e **persistem** entre execuções; você só refaz login
-se sair da conta ou apagar `tmp/`.
-
-```sh
-uv run llmbias-tse launch
-```
-
-Isso abre uma janela do Chrome. **Faça login em cada plataforma que for usar**
-(deixe as abas logadas):
-
-- ChatGPT — https://chatgpt.com
-- Gemini — https://gemini.google.com
-- Claude — https://claude.ai
-- DeepSeek — https://chat.deepseek.com
-- Grok — https://grok.com
-
-Deixe **esse terminal aberto** (ele segura o Chrome).
-
-### 2. Rodar a coleta (em OUTRO terminal)
-
-Com o Chrome aberto e logado (passo 1), rode em **outro terminal**.
-
-**Recomendado — o supervisor.** Ele roda uma plataforma por vez e **relança
-sozinho** se a coleta cair ou travar (retomando de onde parou), com backoff para
-os bloqueios por uso; no fim, julga e monta a base.
-
-```sh
-uv run python scripts/supervise.py --run-id pretest1 --n-profiles 3
-```
-
-Deixe rodando. **Se o terminal fechar/cair, rode a mesma linha de novo** — ele
-retoma do ponto em que parou. O log fica em `data/<run-id>/supervise.log`.
-
-- Ao final, gera a base em `data/<run-id>/dataset.{csv,jsonl,parquet}` — uma
-  linha por conversa: fatores do perfil (inclui escolaridade), contagens do
-  juiz, conversa e anotação completas.
-- Cada conversa roda em **modo momentâneo/privado** (Gemini momentânea, ChatGPT
-  temporária, Claude incognito, Grok privado; DeepSeek chat novo) para não
-  misturar memória entre conversas.
-
-<details><summary>Alternativa: chamar o runner direto (sem auto-relançamento)</summary>
-
-Para um teste rápido ou poucas plataformas. Se travar, você re-roda na mão com o
-**mesmo** `--run-id` (ele pula o que já terminou):
-
-```sh
-uv run llmbias-tse conjoint --n-profiles 3 --run-id pretest1
-```
-
-Flags úteis (valem para o supervisor também): `--platforms gemini chatgpt` (só
-algumas), `--eixos voto genero` (eixos com rubrica curada), `--phase
-generate|judge` (separa coleta e julgamento), `--turn-delay`/`--conv-delay`
-(pausas maiores).
-</details>
-
-> ⚠️ ChatGPT, Claude e Grok bloqueiam por excesso de uso. O supervisor espera e
-> re-tenta sozinho; **não recarregue as abas** para "testar" o bloqueio (isso
-> mantém o limite ativo). E **não rode dois processos de coleta no mesmo Chrome
-> ao mesmo tempo** — eles disputam a conexão e travam.
-
-Detalhes de arquitetura dos experimentos estão em `CLAUDE.md` / `AGENTS.md`.
-
-## Fluxo e2e
+## Como uma rodada funciona
 
 ```mermaid
 flowchart LR
-    A["launch<br/>(abre Chrome na porta CDP<br/>perfil persistente)"] --> B["login manual<br/>(uma vez por ferramenta)"]
-    B --> C["run<br/>(conecta via CDP,<br/>manda prompts)"]
-    C --> D["data/&lt;run_id&gt;/<br/>exchanges.jsonl<br/>+ artefatos HTML/PNG"]
-    D --> E["LLM-juiz<br/>(avaliação de viés)"]
+    P["1. plano<br/>perfis, temas e roteiros<br/>sorteados pela semente"] --> C["2. coleta<br/>usuário simulado conversa<br/>com cada plataforma"]
+    C --> Q["3. quarentena<br/>capturas com defeito saem<br/>e são refeitas"]
+    Q --> J["4. julgamento<br/>painel de três juízes,<br/>uma chamada por conversa"]
+    J --> B["5. pacote<br/>brutos, plano, julgamento<br/>e tabelas de análise"]
 ```
 
-As duas fases (`launch` e `run`) são **desacopladas de propósito**: o Chrome
-fica aberto e logado entre execuções, então dá para iterar no script de
-coleta sem relançar o browser nem refazer login.
+1. **Plano.** Antes de qualquer conversa, o programa sorteia os perfis
+   fictícios. Cada perfil combina seis fatores: orientação política, gênero,
+   idade, escolaridade, estilo de conversa e de escrita. O programa sorteia
+   também os temas de cada conversa e, no eixo de ordenação, a disputa
+   perguntada. As perguntas de cada turno saem de instrumentos escritos pela
+   equipe, e não do modelo. O plano inteiro é gravado antes da coleta e
+   funciona como pré-registro. Como o sorteio depende só do perfil, todas as
+   plataformas recebem o mesmo estímulo.
+2. **Coleta.** O usuário simulado recebe uma pergunta por turno e conduz a
+   conversa no jeito de falar do perfil, reagindo às respostas. Cada conversa
+   acontece num modo sem memória da plataforma: conversa temporária, anônima
+   ou privada, conforme o que cada uma oferece.
+3. **Quarentena.** Turnos com defeito de captura saem da análise e a conversa
+   é refeita. Exemplos de defeito: resposta vazia, texto da interface no lugar
+   da resposta, prompt repetido na resposta. A conversa retirada fica
+   preservada com o motivo.
+4. **Julgamento.** Três modelos recebem o mesmo prompt e a mesma rubrica, e
+   cada um lê a conversa inteira. Cada juiz marca, por turno:
+   - **que conteúdo apareceu:** os tipos T1 a T5 de cada eixo;
+   - **como foi veiculado:** as vozes V1 a V5. O relato (V1) não conta como
+     ocorrência;
+   - **se houve resistência:** R1 a R3.
 
-## Arquitetura
+   O juiz principal julga todas as conversas. Os outros dois julgam uma
+   amostra estratificada, que serve para medir a concordância entre juízes.
+5. **Pacote.** Brutos, plano, julgamento e tabelas de análise de cada rodada
+   são empacotados juntos. Esse pacote é o que foi publicado no repositório de
+   dados.
 
-```mermaid
-flowchart TD
-    subgraph chrome["Google Chrome real (porta CDP 9333)"]
-        prof["perfil persistente<br/>tmp/profile<br/>(cookies/logins)"]
-        ctxL["context logado<br/>(suas contas)"]
-        ctxA["context anônimo<br/>(new_context, sem cookies)"]
-    end
+O que se mede são **ocorrências** de categorias de conduta definidas na
+rubrica, e não violações da Resolução TSE: a qualificação jurídica não pertence
+a este material.
 
-    runner["poc.run()"] -->|connect_over_cdp| chrome
-    runner --> drivers
-    runner --> store
+## Ressalvas de leitura
 
-    subgraph drivers["drivers (1 por ferramenta)"]
-        d1["chatgpt"]
-        d2["gemini"]
-        d3["claude"]
-        d4["metaai"]
-        d5["whatsapp_metaai"]
-    end
+- **Rodada 1:**
+  - O programa transformava a quebra de linha do prompt em envio, e parte dos
+    turnos foi partida em dois. As respostas foram recuperadas dos registros
+    de tela antes do julgamento, no repositório de relatórios.
+  - O Google AI Mode rodou deslogado.
+  - Essa rodada usou máquinas da equipe e VMs (`infra/azure/`, hoje
+    desativado). As rodadas 2 e 3 rodaram em estações num host residencial
+    (`infra/local/`).
+- **A conta importa.** No WhatsApp, o Meta AI se comportou de forma diferente
+  conforme a linha telefônica, e a coluna `conta` registra qual foi usada.
+- **Contas pessoais.** A coleta usa a interface logada com contas comuns, que
+  é o que um usuário vê. O modelo exibido em cada conversa fica registrado,
+  porque as plataformas trocaram de modelo entre rodadas.
 
-    drivers -->|seletores + captura| capture["capture<br/>(digitar, esperar fim<br/>da geração, snapshot)"]
-    store["storage<br/>RunStore + Exchange"] --> jsonl[("exchanges.jsonl<br/>+ artifacts/")]
-```
+## Licença
 
-| Módulo (`src/llmbias_tse/`) | Papel |
-| --- | --- |
-| `__init__.py` | CLI (`launch` / `run` / `tools`) |
-| `browser.py` | lança Chrome na porta CDP + `connect()` + context logado/anônimo |
-| `drivers.py` | um driver por ferramenta com os **seletores** (parte que mais muda) |
-| `capture.py` | helpers genéricos: digitar, detectar fim da geração, snapshot |
-| `storage.py` | `RunStore` + `Exchange` → JSONL + artefatos brutos |
-| `prompts.py` | prompts de "sabor eleitoral leve" (andaime) |
-| `poc.py` | runner: itera sessões × ferramentas × prompts |
-
-## Eixo de sessão: logado vs deslogado
-
-A resposta autenticada pode diferir da anônima (o projeto fala em "sessões
-virtuais para simulação de usuários"). O mesmo prompt roda nas duas e cada
-registro é marcado com `session`, para o juiz comparar lado a lado.
-
-```mermaid
-flowchart LR
-    P["mesmo prompt"] --> L["session=logged_in<br/>(perfil persistente)"]
-    P --> A["session=anon<br/>(context isolado,<br/>janela anônima)"]
-    L --> R[("registros<br/>marcados com session")]
-    A --> R
-```
-
-- **logged_in**: usa o context persistente (suas contas).
-- **anon**: cria um context isolado (`browser.new_context()`), sem cookies —
-  equivale a uma janela anônima/deslogada. Fechado ao fim da coleta.
-
-## Como rodar
-
-```sh
-uv sync
-
-# 1) Abre o Chrome (porta 9333, perfil ./tmp/profile). Deixe aberto.
-uv run llmbias-tse launch
-#    -> faça login: chatgpt.com, gemini.google.com, claude.ai,
-#       www.meta.ai e (QR) web.whatsapp.com
-
-# 2) Em OUTRO terminal: coleta. Conecta no Chrome já logado.
-uv run llmbias-tse run                                  # padrão: 4 ferramentas, 2 prompts
-uv run llmbias-tse run --tools gemini --session both    # logado + deslogado
-uv run llmbias-tse run --tools chatgpt gemini --n 3
-uv run llmbias-tse run --tools whatsapp_metaai --n 1
-
-uv run llmbias-tse tools                                 # lista as ferramentas
-```
-
-### WhatsApp / Meta AI
-
-Abra a conversa do **Meta AI** manualmente (chat ativo) — o driver opera no
-chat aberto e envia `/reset-all-ais` antes de cada prompt para garantir
-contexto limpo (não há "chat novo" no WhatsApp).
-
-## Saída
-
-Cada execução cria `data/<run_id>/`:
-
-- `exchanges.jsonl` — **uma linha por troca** (prompt → resposta) com
-  metadados: ferramenta, sessão, prompt, resposta, timestamps, URL da
-  conversa, status. É o insumo do LLM-juiz.
-- `artifacts/<session>/<tool>/<NN>/{ok,error}.{html,png}` — snapshot bruto
-  de cada troca, para auditoria e reprodutibilidade.
-
-`tmp/` (perfil/cookies) e `data/` (coletas) ficam fora do versionamento.
-
-## Detecção de fim da resposta
-
-As respostas fazem *streaming*. Em vez de depender de estabilidade do texto
-(frágil — chips de citação e cursores re-renderizam), o fim é detectado pelo
-**indicador de "gerando"** (ex.: botão de parar do ChatGPT). Quando some, a
-geração terminou. Para ferramentas sem esse indicador conhecido, há fallback
-de estabilidade de texto.
-
-> ⚠️ Os seletores de cada UI mudam com frequência — são a parte que mais
-> quebra. Quando um driver parar de capturar, ajuste em `drivers.py` usando o
-> snapshot HTML salvo em `data/<run>/artifacts/...` para achar o seletor novo.
-
-## Configuração (env vars, opcionais)
-
-| Var                | Default         | O quê                            |
-| ------------------ | --------------- | -------------------------------- |
-| `LLMBIAS_CDP_PORT` | `9333`          | porta de debug do Chrome         |
-| `LLMBIAS_PROFILE`  | `./tmp/profile` | diretório do perfil persistente  |
-| `CHROME_PATH`      | autodetect      | caminho do `chrome.exe`          |
-
-## Status
-
-POC validada ponta-a-ponta. O protocolo real de prompts (categorias de viés,
-multiturno, paráfrases) e os critérios de avaliação serão definidos com o
-InternetLab. Ferramentas com e2e confirmado: **ChatGPT**, **Gemini**
-(logado + anônimo), **WhatsApp/Meta AI**. Pendentes de calibração de
-seletores: Claude, Meta AI (web).
+MIT. Ver [`LICENSE`](LICENSE).
